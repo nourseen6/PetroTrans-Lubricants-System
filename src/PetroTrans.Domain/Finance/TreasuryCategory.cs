@@ -42,6 +42,7 @@ public static class TreasuryCategoryDefaults
         // Old data has deposits to more than one bank (QNB too), so these names stay bank-neutral.
         new(TreasuryCategories.BankWithdrawal, "سحب من البنك", TreasuryDirections.In, true),
         new("advance_return", "استرداد سلفة", TreasuryDirections.In, false),
+        new(TreasuryCategories.OwnerLoan, "سلفة من أ. نادر", TreasuryDirections.In, true),
         new(TreasuryCategories.Salaries, "مرتبات", TreasuryDirections.Out, true),
         new(TreasuryCategories.Rent, "إيجار", TreasuryDirections.Out, false),
         new("utilities", "كهرباء ومياه", TreasuryDirections.Out, false),
@@ -55,6 +56,7 @@ public static class TreasuryCategoryDefaults
         new(TreasuryCategories.BankDeposit, "إيداع في البنك", TreasuryDirections.Out, true),
         new("taxes_fees", "ضرايب ورسوم", TreasuryDirections.Out, false),
         new("employee_advance", "سلفة لموظف", TreasuryDirections.Out, false),
+        new(TreasuryCategories.OwnerLoanRepayment, "سداد سلفة لأ. نادر", TreasuryDirections.Out, true),
         new(TreasuryCategories.Withdrawal, "مسحوبات شخصية", TreasuryDirections.Out, false),
         new(TreasuryCategories.BankFees, "مصاريف بنكية", TreasuryCategory.BankOnly, true),
         new(TreasuryCategories.BalanceAdjustment, "تسوية رصيد", TreasuryCategory.BothDirections, true),

@@ -5,7 +5,7 @@ import { fetchTreasuryCategories, type TreasuryCategory } from '../api/operation
 // so the same amount shows up in the cash book and in the bank book at once.
 export const transferCategories = ['bank_deposit', 'bank_withdrawal'] as const
 
-export const incomingTreasuryCategories = ['sales', 'bank_withdrawal', 'other'] as const
+export const incomingTreasuryCategories = ['sales', 'bank_withdrawal', 'owner_loan', 'other'] as const
 export const outgoingTreasuryCategories = [
   'salaries',
   'rent',
@@ -16,11 +16,12 @@ export const outgoingTreasuryCategories = [
   'withdrawal',
   'bank_deposit',
   'supplier_payment',
+  'owner_loan_repayment',
   'other',
 ] as const
 
-export const bankIncomingCategories = ['sales', 'bank_deposit', 'other'] as const
-export const bankOutgoingCategories = ['bank_withdrawal', 'supplier_payment', 'salaries', 'bank_fees', 'other'] as const
+export const bankIncomingCategories = ['sales', 'bank_deposit', 'owner_loan', 'other'] as const
+export const bankOutgoingCategories = ['bank_withdrawal', 'supplier_payment', 'salaries', 'bank_fees', 'owner_loan_repayment', 'other'] as const
 
 export const allTreasuryCategories = [
   'sales',
@@ -36,6 +37,8 @@ export const allTreasuryCategories = [
   'withdrawal',
   'supplier_payment',
   'bank_fees',
+  'owner_loan',
+  'owner_loan_repayment',
 ] as const
 
 const incomingFilterCategories: readonly string[] = [...incomingTreasuryCategories, ...bankIncomingCategories, 'deposit']

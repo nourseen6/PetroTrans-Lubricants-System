@@ -411,3 +411,31 @@ export const createBankTransfer = (body: {
 }) => api<boolean>('/api/treasury/transfer', { method: 'POST', body: JSON.stringify(body) })
 
 export const deleteTreasuryEntry = (id: string) => api<boolean>(`/api/treasury/${id}`, { method: 'DELETE' })
+
+export type OwnerAccountEntry = {
+  id: string
+  occurredOn: string
+  category: 'owner_loan' | 'owner_loan_repayment' | 'withdrawal'
+  description: string
+  amount: number
+  notes: string | null
+  account: TreasuryAccount
+  loanBalance: number
+}
+
+export type OwnerAccount = {
+  from: string | null
+  to: string | null
+  totalLoans: number
+  totalRepaid: number
+  outstanding: number
+  totalWithdrawals: number
+  entries: OwnerAccountEntry[]
+}
+
+export const fetchOwnerAccount = (from?: string, to?: string) => {
+  const params = new URLSearchParams()
+  if (from) params.set('from', from)
+  if (to) params.set('to', to)
+  return api<OwnerAccount>(`/api/owner-account${params.toString() ? `?${params}` : ''}`)
+}

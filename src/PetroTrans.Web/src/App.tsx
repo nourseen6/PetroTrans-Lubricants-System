@@ -23,6 +23,7 @@ import { SettingsPage } from './pages/SettingsPage'
 import { SetupPage } from './pages/SetupPage'
 import { AssistantPage } from './pages/AssistantPage'
 import { TreasuryPage } from './pages/TreasuryPage'
+import { OwnerPage } from './pages/OwnerPage'
 import { APP_VERSION } from './version'
 
 function detectLogoSrc(): string {
@@ -151,7 +152,10 @@ export default function App() {
       <PurchasingPage onNavigate={navigate} />
     ) : route === 'treasury' ? (
       <TreasuryPage onNavigate={navigate} />
+    ) : route === 'nader' ? (
+      <OwnerPage />
     ) : route === 'analytics' ? (
+
       <AnalyticsPage />
     ) : route === 'reports' ? (
       <ReportsPage onNavigate={navigate} />

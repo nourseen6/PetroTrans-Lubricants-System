@@ -76,6 +76,7 @@ public static class OperationsEndpoints
         app.MapGet("/api/customers/{id:guid}/statement", (Delegate)Statement).RequireAuthorization($"perm:{PermissionCodes.ReportsView}");
         app.MapGet("/api/suppliers/{id:guid}/statement", (Delegate)SupplierStatement).RequireAuthorization($"perm:{PermissionCodes.PurchasingView}");
         app.MapGet("/api/treasury", (Delegate)TreasuryBook).RequireAuthorization($"perm:{PermissionCodes.TreasuryView}");
+        app.MapGet("/api/owner-account", async (DateTime? from, DateTime? to, IOwnerAccountService owner, CancellationToken ct) => Results.Json(await owner.GetAsync(from, to, ct))).RequireAuthorization($"perm:{PermissionCodes.TreasuryView}");
         app.MapPost("/api/treasury", (Delegate)CreateTreasury).RequireAuthorization($"perm:{PermissionCodes.TreasuryEdit}");
         app.MapPost("/api/treasury/transfer", (Delegate)CreateTreasuryTransfer).RequireAuthorization($"perm:{PermissionCodes.TreasuryEdit}");
         app.MapGet("/api/treasury/categories", (Delegate)TreasuryCategories).RequireAuthorization();

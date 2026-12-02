@@ -16,6 +16,7 @@ const iconByRoute = {
   inventory: 'inventory',
   purchasing: 'purchasing',
   treasury: 'payment',
+  nader: 'customers',
   analytics: 'reports',
   reports: 'reports',
   assistant: 'assistant',

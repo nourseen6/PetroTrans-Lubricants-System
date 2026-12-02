@@ -7,6 +7,7 @@ export type NavId =
   | 'inventory'
   | 'purchasing'
   | 'treasury'
+  | 'nader'
   | 'analytics'
   | 'reports'
   | 'assistant'
@@ -36,6 +37,7 @@ export const routes: { id: NavId; path: string }[] = [
   { id: 'inventory', path: '/inventory' },
   { id: 'purchasing', path: '/purchasing' },
   { id: 'treasury', path: '/treasury' },
+  { id: 'nader', path: '/nader' },
   { id: 'analytics', path: '/analytics' },
   { id: 'reports', path: '/reports' },
   { id: 'assistant', path: '/assistant' },
