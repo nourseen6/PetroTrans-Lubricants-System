@@ -10,6 +10,7 @@ namespace PetroTrans.Infrastructure.Identity;
 public sealed class AuthService : IAuthService
 {
     private const int MinimumPasswordLength = 6;
+    private static readonly string DummyHash = new Microsoft.AspNetCore.Identity.PasswordHasher<object>().HashPassword(null!, "not-a-real-password");
 
     private readonly AppDbContext _db;
     private readonly IPasswordHasher _passwordHasher;
@@ -102,10 +103,13 @@ public sealed class AuthService : IAuthService
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.UserNameNormalized == normalized, cancellationToken);
 
+        // An unknown name still pays for one hash check, so the response time does not reveal which names exist.
+        var hash = user?.PasswordHash ?? DummyHash;
+        var passwordOk = _passwordHasher.Verify(hash, password);
         if (user is null
             || user.DeletedAt is not null
             || !user.IsActive
-            || !_passwordHasher.Verify(user.PasswordHash, password))
+            || !passwordOk)
         {
             return AuthResult.Fail("اسم المستخدم أو كلمة المرور غير صحيحة.");
         }

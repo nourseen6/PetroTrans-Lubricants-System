@@ -71,6 +71,47 @@ public class CoreWorkflowTests
     }
 
     [Fact]
+    public async Task OwnerLoan_IsIncome_RepaymentIsNotAnExpense_AndBalanceShowsOnOwnerAccount()
+    {
+        await using var host = await TestHost.StartAsync();
+        var api = await WorkflowApi.ReadyAsync(host);
+        await api.LoginAsync("father", "father1");
+
+        object Entry(string direction, string category, decimal amount, string account = "cash") => new
+        {
+            occurredOn = "2026-11-02",
+            direction,
+            category,
+            description = category,
+            amount,
+            notes = (string?)null,
+            account
+        };
+
+        Assert.Equal(HttpStatusCode.Created, (await api.Client.PostAsJsonAsync("/api/treasury", Entry("in", "owner_loan", 10000m))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await api.Client.PostAsJsonAsync("/api/treasury", Entry("out", "owner_loan_repayment", 2500m))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await api.Client.PostAsJsonAsync("/api/treasury", Entry("in", "owner_loan", 1000m, "bank"))).StatusCode);
+        // A repayment cannot be saved as incoming, and a loan cannot be saved as outgoing.
+        Assert.Equal(HttpStatusCode.BadRequest, (await api.Client.PostAsJsonAsync("/api/treasury", Entry("in", "owner_loan_repayment", 1m))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await api.Client.PostAsJsonAsync("/api/treasury", Entry("out", "owner_loan", 1m))).StatusCode);
+
+        var account = await api.Client.GetFromJsonAsync<OwnerAccountResponse>("/api/owner-account", Json);
+        Assert.Equal(11000m, account!.TotalLoans);
+        Assert.Equal(2500m, account.TotalRepaid);
+        Assert.Equal(8500m, account.Outstanding);
+        Assert.Equal(3, account.Entries.Count);
+        Assert.Equal(8500m, account.Entries[^1].LoanBalance);
+
+        // Paying a loan back is not a running cost, so profit is untouched.
+        var analytics = await api.Client.GetFromJsonAsync<AnalyticsResponse>("/api/analytics?from=2026-11-01&to=2026-11-30", Json);
+        Assert.Equal(0m, analytics!.Totals.Expenses);
+        Assert.Equal(7500m, (await api.TreasuryAsync()).Balance);
+    }
+
+    private sealed record OwnerAccountEntryResponse(string Category, decimal Amount, decimal LoanBalance);
+    private sealed record OwnerAccountResponse(decimal TotalLoans, decimal TotalRepaid, decimal Outstanding, List<OwnerAccountEntryResponse> Entries);
+
+    [Fact]
     public async Task Analytics_ProfitCountsOnlyRealExpenses_AndListsProductsCustomersAndUnsold()
     {
         await using var host = await TestHost.StartAsync();

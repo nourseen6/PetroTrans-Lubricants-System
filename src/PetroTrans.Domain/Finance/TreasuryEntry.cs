@@ -38,8 +38,15 @@ public static class TreasuryCategories
     public const string BalanceAdjustment = "balance_adjustment";
     public const string SupplierPayment = "supplier_payment";
     public const string Other = "other";
+    /// <summary>Money the owner (Mr. Nader) lends the company from his own pocket; income that must be paid back.</summary>
+    public const string OwnerLoan = "owner_loan";
+    /// <summary>Paying that loan back to the owner; money out, but not a running cost.</summary>
+    public const string OwnerLoanRepayment = "owner_loan_repayment";
 
-    public static readonly string[] Incoming = [Sales, Deposit, BankDeposit, BankWithdrawal, Other];
+    /// <summary>Everything that belongs to the owner's own account page.</summary>
+    public static readonly string[] OwnerAccount = [OwnerLoan, OwnerLoanRepayment, Withdrawal];
+
+    public static readonly string[] Incoming = [Sales, Deposit, BankDeposit, BankWithdrawal, OwnerLoan, Other];
     public static readonly string[] Outgoing =
     [
         Salaries,
@@ -51,6 +58,7 @@ public static class TreasuryCategories
         Withdrawal,
         BankDeposit,
         SupplierPayment,
+        OwnerLoanRepayment,
         Other
     ];
 
@@ -66,6 +74,7 @@ public static class TreasuryCategories
         Withdrawal,
         "employee_advance",
         BalanceAdjustment,
+        OwnerLoanRepayment,
         Sales,
     };
 
@@ -77,8 +86,8 @@ public static class TreasuryCategories
     public static bool IsOperatingExpense(string? category)
         => string.IsNullOrWhiteSpace(category) || !NotOperatingExpense.Contains(category);
 
-    public static readonly string[] BankIncoming = [Sales, BankDeposit, Other];
-    public static readonly string[] BankOutgoing = [BankWithdrawal, SupplierPayment, Salaries, BankFees, Other];
+    public static readonly string[] BankIncoming = [Sales, BankDeposit, OwnerLoan, Other];
+    public static readonly string[] BankOutgoing = [BankWithdrawal, SupplierPayment, Salaries, BankFees, OwnerLoanRepayment, Other];
 
     public static bool IsAllowed(string direction, string? category, string account = TreasuryAccounts.Cash)
     {

@@ -348,3 +348,28 @@ public interface ITreasuryService
     Task<OperationResult<bool>> CreateTransferAsync(SaveBankTransferRequest request, Guid actorUserId, CancellationToken cancellationToken = default);
     Task<OperationResult<bool>> DeleteAsync(Guid id, Guid actorUserId, CancellationToken cancellationToken = default);
 }
+
+/// <summary>One movement on the owner's page. <see cref="LoanBalance"/> is what the company still owes him after it.</summary>
+public sealed record OwnerAccountEntryDto(
+    Guid Id,
+    DateTime OccurredOn,
+    string Category,
+    string Description,
+    decimal Amount,
+    string? Notes,
+    string Account,
+    decimal LoanBalance);
+
+public sealed record OwnerAccountDto(
+    DateTime? From,
+    DateTime? To,
+    decimal TotalLoans,
+    decimal TotalRepaid,
+    decimal Outstanding,
+    decimal TotalWithdrawals,
+    IReadOnlyList<OwnerAccountEntryDto> Entries);
+
+public interface IOwnerAccountService
+{
+    Task<OwnerAccountDto> GetAsync(DateTime? from = null, DateTime? to = null, CancellationToken cancellationToken = default);
+}

@@ -7,6 +7,7 @@ using PetroTrans.Api.Assistant;
 using PetroTrans.Api.Auth;
 using PetroTrans.Api.Catalog;
 using PetroTrans.Api.Operations;
+using PetroTrans.Api.Security;
 using PetroTrans.Api.Sales;
 using PetroTrans.Application;
 using PetroTrans.Application.Identity;
@@ -24,7 +25,12 @@ public static class PetroTransApiHost
 
     public static WebApplication Create(string[] args, int? port = null, string? sqlitePath = null)
     {
-        var builder = WebApplication.CreateBuilder(args);
+        // .NET 8 refuses to change the web root after the builder exists, so it is chosen up front.
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            Args = args,
+            WebRootPath = ResolveWebRoot(Directory.GetCurrentDirectory())
+        });
         builder.Logging.ClearProviders();
         builder.Logging.AddSimpleConsole(options =>
         {
@@ -34,7 +40,6 @@ public static class PetroTransApiHost
         var listenPort = port
             ?? builder.Configuration.GetValue("PetroTrans:Port", DefaultPort);
 
-        builder.WebHost.UseWebRoot(ResolveWebRoot(builder.Environment.ContentRootPath));
         builder.WebHost.ConfigureKestrel(options =>
         {
             options.Listen(IPAddress.Loopback, listenPort);
@@ -51,6 +56,7 @@ public static class PetroTransApiHost
         builder.Services.AddHostedService<BackupScheduler>();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+        builder.Services.AddSingleton<LoginThrottle>();
         builder.Services.ConfigureHttpJsonOptions(options =>
         {
             options.SerializerOptions.Converters.Add(new FlexibleGuidConverter());
@@ -63,7 +69,7 @@ public static class PetroTransApiHost
             {
                 options.Cookie.Name = CookieName;
                 options.Cookie.HttpOnly = true;
-                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SameSite = SameSiteMode.Strict;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                 options.Cookie.Path = "/";
                 options.SlidingExpiration = true;
@@ -102,6 +108,8 @@ public static class PetroTransApiHost
             });
         });
 
+        app.UseLocalOnlyGuard();
+        app.UseSecurityHeaders();
         app.UseStaticFiles();
         var officialAssets = OfficialAssets.FindRoot();
         if (officialAssets is not null)

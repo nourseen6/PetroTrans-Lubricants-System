@@ -13,7 +13,6 @@ import { CustomerFilePage } from './pages/CustomerFilePage'
 import { PrintInvoicePage } from './pages/PrintInvoicePage'
 import { PrintPaymentPage, PrintStatementPage, PrintSupplierStatementPage, PrintTreasuryPage, PrintReportPage, PrintReceiptPage, PrintBillPage } from './pages/PrintDocumentsPage'
 import { PrintPriceListPage, PrintStockPage } from './pages/PrintCatalogPages'
-import { AnalyticsPage } from './pages/AnalyticsPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { PricingPage } from './pages/PricingPage'
 import { PurchasingPage } from './pages/PurchasingPage'
@@ -23,6 +22,7 @@ import { SettingsPage } from './pages/SettingsPage'
 import { SetupPage } from './pages/SetupPage'
 import { AssistantPage } from './pages/AssistantPage'
 import { TreasuryPage } from './pages/TreasuryPage'
+import { OwnerPage } from './pages/OwnerPage'
 import { APP_VERSION } from './version'
 
 function detectLogoSrc(): string {
@@ -151,8 +151,8 @@ export default function App() {
       <PurchasingPage onNavigate={navigate} />
     ) : route === 'treasury' ? (
       <TreasuryPage onNavigate={navigate} />
-    ) : route === 'analytics' ? (
-      <AnalyticsPage />
+    ) : route === 'nader' ? (
+      <OwnerPage />
     ) : route === 'reports' ? (
       <ReportsPage onNavigate={navigate} />
     ) : route === 'assistant' && user ? (
