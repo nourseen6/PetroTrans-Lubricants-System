@@ -25,7 +25,12 @@ public static class PetroTransApiHost
 
     public static WebApplication Create(string[] args, int? port = null, string? sqlitePath = null)
     {
-        var builder = WebApplication.CreateBuilder(args);
+        // .NET 8 refuses to change the web root after the builder exists, so it is chosen up front.
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            Args = args,
+            WebRootPath = ResolveWebRoot(Directory.GetCurrentDirectory())
+        });
         builder.Logging.ClearProviders();
         builder.Logging.AddSimpleConsole(options =>
         {
@@ -35,7 +40,6 @@ public static class PetroTransApiHost
         var listenPort = port
             ?? builder.Configuration.GetValue("PetroTrans:Port", DefaultPort);
 
-        builder.WebHost.UseWebRoot(ResolveWebRoot(builder.Environment.ContentRootPath));
         builder.WebHost.ConfigureKestrel(options =>
         {
             options.Listen(IPAddress.Loopback, listenPort);
