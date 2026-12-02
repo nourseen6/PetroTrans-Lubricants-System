@@ -104,7 +104,32 @@ public sealed class BackupManager
     {
         lock (_gate)
         {
-            var dest = Path.GetFullPath(destinationPath);
+            string dest;
+            try
+            {
+                dest = Path.GetFullPath(destinationPath.Trim().Trim('"'));
+            }
+            catch (Exception)
+            {
+                return new BackupResult(false, null, "مسار النسخة غير صالح.");
+            }
+
+            // Never write over the live data (or its journal files), and never over an unrelated file.
+            if (IsLiveDatabaseFile(dest))
+            {
+                return new BackupResult(false, null, "ده مسار ملف البيانات الحالي. اختار مكان تاني للنسخة.");
+            }
+
+            if (!string.Equals(Path.GetExtension(dest), ".db", StringComparison.OrdinalIgnoreCase))
+            {
+                return new BackupResult(false, null, "اسم ملف النسخة لازم ينتهي بـ .db");
+            }
+
+            if (File.Exists(dest) && !IsHealthy(dest))
+            {
+                return new BackupResult(false, null, "فيه ملف تاني بنفس الاسم في المكان ده. اختار اسم جديد حتى ما يتمسحش.");
+            }
+
             Directory.CreateDirectory(Path.GetDirectoryName(dest) ?? dest);
             CopyDatabase(_databasePath, dest);
             return IsHealthy(dest)
@@ -163,7 +188,22 @@ public sealed class BackupManager
     public bool IsBackupFile(string path)
     {
         var full = Path.GetFullPath(path);
-        return File.Exists(full) && IsHealthy(full);
+        return File.Exists(full) && !IsLiveDatabaseFile(full) && IsHealthy(full);
+    }
+
+    /// <summary>True for the live database and its -wal / -shm / -journal files.</summary>
+    public bool IsLiveDatabaseFile(string path)
+    {
+        var full = Path.GetFullPath(path);
+        foreach (var suffix in new[] { string.Empty, "-wal", "-shm", "-journal", ".bak", ".new" })
+        {
+            if (string.Equals(full, _databasePath + suffix, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public IReadOnlyList<BackupFile> ListBackups()

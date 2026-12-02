@@ -58,14 +58,25 @@ public static class AuthEndpoints
         LoginRequest request,
         HttpContext http,
         IAuthService auth,
+        LoginThrottle throttle,
         CancellationToken cancellationToken)
     {
+        var minutes = throttle.MinutesLocked(request.UserName);
+        if (minutes > 0)
+        {
+            return Results.Json(
+                new { error = $"محاولات كتير غلط. استنى {minutes} دقيقة وجرّب تاني." },
+                statusCode: StatusCodes.Status429TooManyRequests);
+        }
+
         var result = await auth.LoginAsync(request, cancellationToken);
         if (!result.Succeeded || result.User is null)
         {
+            throttle.RecordFailure(request.UserName);
             return Results.Json(new { error = result.Error }, statusCode: StatusCodes.Status401Unauthorized);
         }
 
+        throttle.RecordSuccess(request.UserName);
         await SignInAsync(http, result.User);
         return Results.Json(result.User);
     }
