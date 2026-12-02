@@ -1373,7 +1373,9 @@ a {
   .print-sheet {
     display: flex !important;
     flex-direction: column;
-    min-height: calc(297mm - 32mm);
+    min-height: var(--print-min, calc(297mm - 32mm));
+    zoom: var(--print-zoom, 1);
+    width: var(--print-width, auto);
     margin: 0;
     padding: 0;
     max-width: none;
